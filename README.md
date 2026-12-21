@@ -6,6 +6,6 @@ Portafolio de desarrollo full stack con proyectos web y móviles, experiencia y 
 
 El sitio usa HTML, CSS y JavaScript sin dependencias de ejecución. Para abrirlo localmente, basta con abrir `index.html`. GitHub Pages publica la raíz de la rama `main`.
 
-Las imágenes de las tarjetas son ilustraciones de los proyectos. Los enlaces públicos de cada ficha llevan al código o al sitio cuando están disponibles.
+Las capturas de las fichas se pueden ampliar en otra pestaña. Los enlaces a IwillTEACH abren el acceso de preproducción en Vercel y sus dos repositorios privados en GitHub.
 
 Las fuentes Space Grotesk y Manrope se distribuyen con sus respectivas licencias SIL Open Font License en `assets/`.

@@ -41,8 +41,15 @@ document.querySelectorAll('[data-project]').forEach(b => {
   const template = document.getElementById('info-' + b.dataset.project);
   dialog.querySelector('.dialog-body').replaceChildren(template.content.cloneNode(true));
   dialog.showModal();
-  dialog.scrollTop=0;
+  dialog.querySelector('.dialog-body').scrollTop=0;
  });
+});
+dialog.addEventListener('click', e => {
+ const control=e.target.closest('button[data-view]');
+ if (!control) return;
+ const gallery=control.closest('.gallery');
+ gallery.querySelectorAll('.shot').forEach((shot,i) => {shot.hidden=i!==Number(control.dataset.view)});
+ gallery.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed',String(b===control)));
 });
 dialog.querySelector('.close').addEventListener('click', () => dialog.close());
 dialog.addEventListener('click', e => {
