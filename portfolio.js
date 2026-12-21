@@ -42,32 +42,56 @@ function showView(gallery,index){
 }
 document.querySelectorAll('[data-project]').forEach(b => {
  const template = document.getElementById('info-' + b.dataset.project);
- const card=b.closest('.has-panels');
- let selected=0;
- if(card){
-  const controls=template.content.querySelector('.panel-views').cloneNode(true);
-  const images=template.content.querySelectorAll('.shot img');
-  const cover=card.querySelector('.cover');
-  card.querySelector('.meta').replaceWith(controls);
-  controls.addEventListener('click',e=>{
-   const button=e.target.closest('button[data-view]');
-   if(!button)return;
-   selected=Number(button.dataset.view);
-   showView(controls,selected);
-   cover.replaceChildren(images[selected].cloneNode(true));
-  });
+ const card = b.closest('.card');
+ const cover = card.querySelector('.cover');
+ const controls = template.content.querySelector('.panel-views').cloneNode(true);
+ const images = template.content.querySelectorAll('.shot img');
+ let selected = 0;
+ card.querySelector('.meta').replaceWith(controls);
+
+ const previews = [];
+ if (cover.classList.contains('phone')) {
+  for (const offset of [-1,1]) {
+   const preview = document.createElement('button');
+   preview.type = 'button';
+   preview.className = 'phone-preview';
+   preview.tabIndex = -1;
+   preview.addEventListener('click',selectView);
+   cover.append(preview);
+   previews.push({preview,offset});
+  }
+  updatePreviews();
  }
+ function updatePreviews() {
+  for (const {preview,offset} of previews) {
+   const i = (selected + offset + images.length) % images.length;
+   preview.dataset.view = i;
+   preview.setAttribute('aria-label','Mostrar vista de ' + controls.children[i].textContent);
+   const image = images[i].cloneNode(true);
+   image.alt = '';
+   image.loading = 'lazy';
+   preview.replaceChildren(image);
+  }
+ }
+ function selectView(e) {
+  const button = e.target.closest('button[data-view]');
+  if (!button) return;
+  selected = Number(button.dataset.view);
+  showView(controls,selected);
+  cover.firstElementChild.replaceWith(images[selected].cloneNode(true));
+  updatePreviews();
+  if (dialog.open) showView(dialog.querySelector('.gallery'),selected);
+ }
+ controls.addEventListener('click',selectView);
  b.addEventListener('click', () => {
-  const body=dialog.querySelector('.dialog-body');
+  const body = dialog.querySelector('.dialog-body');
   body.replaceChildren(template.content.cloneNode(true));
-  if(card)showView(body.querySelector('.gallery'),selected);
+  const gallery = body.querySelector('.gallery');
+  showView(gallery,selected);
+  gallery.addEventListener('click',selectView);
   dialog.showModal();
   body.scrollTop=0;
  });
-});
-dialog.addEventListener('click', e => {
- const control=e.target.closest('button[data-view]');
- if(control)showView(control.closest('.gallery'),Number(control.dataset.view));
 });
 dialog.querySelector('.close').addEventListener('click', () => dialog.close());
 dialog.addEventListener('click', e => {

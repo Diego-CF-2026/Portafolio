@@ -130,12 +130,18 @@ dialog::backdrop{background:#010407d9;backdrop-filter:blur(7px)}
 .views button[aria-pressed=true]{color:var(--mint);border-color:#355a50;background:#17332b}
 .views button:hover{border-color:var(--mint)}
 .has-panels,.panel-gallery{container-type:inline-size}
-.has-panels .cover,.panel-gallery .shot img{background:#0b111e}
+.has-panels .cover{background:#080b0d}
 .has-panels:hover img{transform:none}
 .has-panels .panel-views{position:relative;z-index:3;justify-content:flex-start;margin:-8px 0 6px}
 .panel-views{flex-wrap:wrap;gap:6px}
+.panel-views button:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
 .panel-views button{padding:5px 13px;min-height:36px;font-size:12.5px}
 .demo-note{margin-top:10px;text-align:center;line-height:1.5;font-size:13px}
+.panel-views:has(:nth-child(6)) button{padding-inline:8px}
+@container (max-width:485px){
+ .panel-views:has(:nth-child(6)){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .panel-views:has(:nth-child(6)) button{padding-inline:2px}
+}
 @container (max-width:465px){
  .panel-views{gap:4px}
  .panel-views button{font-size:12px;padding:5px 8px}
@@ -148,8 +154,10 @@ dialog::backdrop{background:#010407d9;backdrop-filter:blur(7px)}
 .phone .shot img{height:52dvh;max-height:560px;padding:12px}
 .phone.cover,.phone .shot img{background:radial-gradient(ellipse at center,#243f52,#0c1724)}
 .phone.cover{display:flex;justify-content:center;gap:5%;padding:2.5%;background:linear-gradient(112deg,#08213c,#1e4d8d 47%,#102a51)}
+.phone-preview{position:relative;z-index:3;align-self:center;height:83%;opacity:.74;transition:opacity .2s}
+.phone-preview:first-of-type{order:-1}
+.phone-preview:hover,.phone-preview:focus-visible{opacity:1}
 .phone.cover img{width:auto;height:100%;min-width:0;border-radius:6% / 3%;box-shadow:0 3px 10px #0004}
-.phone .views button{padding:5px 12px}
 
 
 @media(max-width:1030px){
