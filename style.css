@@ -62,21 +62,16 @@ h1{font-size:clamp(58px,6.4vw,94px);line-height:1.014;margin:21px 0 23px;letter-
 .filters button:hover{color:#fff;background:#141d20}
 .filters button[aria-pressed=true]{color:var(--mint);border-color:#305d4f;background:#112922}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px}
-.card{border-radius:18px;background:var(--pane);border:1px solid #263032;overflow:hidden;position:relative;isolation:isolate}
-.cover{aspect-ratio:960/510;overflow:hidden;background:#060606;border-bottom:1px solid var(--border)}
+.card{display:flex;flex-direction:column;border-radius:18px;background:var(--pane);border:1px solid #263032;overflow:hidden;position:relative;isolation:isolate}
+.cover{flex:none;aspect-ratio:960/510;overflow:hidden;background:#060606;border-bottom:1px solid var(--border)}
 .cover img{height:100%;object-fit:contain}
 .cover.exam{display:flex;justify-content:center;padding:2%;background:linear-gradient(115deg,#172846,#384d81 52%,#1a2a4c)}
 .cover.exam img{width:auto;max-width:100%;border-radius:6px;box-shadow:0 3px 14px #0004}
-.card-top,.quick-link{display:flex;align-items:center}
-.card-top{justify-content:space-between;gap:6px;flex-wrap:wrap}
-.quick-link{position:relative;z-index:3;font-size:13px;gap:4px;color:var(--mint);font-weight:700;margin:-7px 0;padding:7px 0}
-.quick-link .ic{width:16px;height:16px}
-.quick-link:hover{text-decoration:underline;text-underline-offset:3px}
 .cover img{transition:transform .6s cubic-bezier(.2,.76,.3,1)}
 .card:hover img{transform:scale(1.012)}
 .card:hover{border-color:#546764}
 .card:focus-within{outline:2px solid var(--mint);outline-offset:4px}
-.content{padding:26px 29px 29px}
+.content{padding:26px 29px 29px;display:flex;flex:1;flex-direction:column}
 .cardheading{justify-content:space-between;gap:15px;margin:4px 0 10px}
 .meta{font-size:11px;letter-spacing:.135em}
 .open-project{color:#c3d2cf;line-height:1;display:grid;place-items:center;border-radius:50%;width:36px;height:36px;flex:none}
@@ -122,6 +117,20 @@ dialog::backdrop{background:#010407d9;backdrop-filter:blur(7px)}
 .project-link:not([href*="github.com"]){background:var(--mint);border-color:var(--mint);color:#0b211a}
 .project-link:not([href*="github.com"]):hover{background:#abffdf}
 .project-link:hover{border-color:var(--mint);background:#14332a}
+.card-links{display:flex;flex-wrap:wrap;gap:8px;position:relative;z-index:3;pointer-events:none;margin-top:auto;padding-top:20px;container-type:inline-size}
+.card-links .project-link{pointer-events:auto;justify-content:center;white-space:nowrap;min-height:42px;line-height:1.35}
+.card-links .private-repo .ic:last-child{width:14px;height:14px}
+@container (max-width:485px){
+ .card-links:has(.private-repo) .project-link{padding:7px 9px;gap:5px;font-size:12px}
+ .repo-part{display:block;font-size:11px;font-weight:600}
+}
+@container (max-width:360px){
+ .card-links:has(.private-repo) .project-link{flex:1;padding-inline:3px;gap:4px}
+ .private-repo .ic:first-child{display:none}
+}
+@container (max-width:285px){
+ .card-links:has(.private-repo) .project-link:first-child .ic{display:none}
+}
 .access{font-size:13px;margin-top:9px}
 .gallery{margin-top:20px}
 .assessment .shot{background:#0c1417}
@@ -178,7 +187,7 @@ h1{font-size:clamp(44px,12.1vw,72px);line-height:1.03;margin:18px 0}
 .grid{grid-template-columns:1fr;gap:22px}.cardheading h3{font-size:25px}
 .content p{min-height:0}
 .tags{gap:7px;margin-top:15px}.tags li{font-size:11.5px;padding:4px 8px}
-.foot{font-size:12px;gap:10px}.bio p{font-size:16px}.dialog-body{padding:26px 18px}.dialog-body .eyebrow{padding-right:42px}.dialog-body h2{font-size:29px}.project-link{font-size:12px;padding:8px 9px;gap:5px}.quick-link{font-size:12px}.meta{font-size:10px}
+.foot{font-size:12px;gap:10px}.bio p{font-size:16px}.dialog-body{padding:26px 18px}.dialog-body .eyebrow{padding-right:42px}.dialog-body h2{font-size:29px}.project-link{font-size:12px;padding:8px 9px;gap:5px}.meta{font-size:10px}
 }
 @media(max-width:460px){
  .project-links:has(:nth-child(3)){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
