@@ -65,8 +65,6 @@ h1{font-size:clamp(58px,6.4vw,94px);line-height:1.014;margin:21px 0 23px;letter-
 .card{display:flex;flex-direction:column;border-radius:18px;background:var(--pane);border:1px solid #263032;overflow:hidden;position:relative;isolation:isolate}
 .cover{flex:none;aspect-ratio:960/510;overflow:hidden;background:#060606;border-bottom:1px solid var(--border)}
 .cover img{height:100%;object-fit:contain}
-.cover.exam{display:flex;justify-content:center;padding:2%;background:linear-gradient(115deg,#172846,#384d81 52%,#1a2a4c)}
-.cover.exam img{width:auto;max-width:100%;border-radius:6px;box-shadow:0 3px 14px #0004}
 .cover img{transition:transform .6s cubic-bezier(.2,.76,.3,1)}
 .card:hover img{transform:scale(1.012)}
 .card:hover{border-color:#546764}
@@ -133,11 +131,6 @@ dialog::backdrop{background:#010407d9;backdrop-filter:blur(7px)}
 }
 .access{font-size:13px;margin-top:9px}
 .gallery{margin-top:20px}
-.assessment .shot{background:#0c1417}
-.assessment .shot img{max-width:375px;margin:auto;max-height:none}
-.shot-caption{display:flex;align-items:center;justify-content:center;gap:7px;padding:9px;color:var(--mint);font-size:13px;font-weight:700}
-.shot-caption .ic{width:16px;height:16px}
-.assessment .shot:hover{border-color:var(--mint)}
 .shot:not([hidden]){display:block;position:relative;cursor:zoom-in;border-radius:12px;overflow:hidden;border:1px solid #344041}
 .shot img{max-height:46dvh;object-fit:contain;background:#080b0d}
 .zoom{position:absolute;right:10px;bottom:10px;width:32px;height:32px;border-radius:8px;display:grid;place-items:center;color:white;background:#06100ed9;border:1px solid #ffffff4d}
