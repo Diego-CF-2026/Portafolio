@@ -129,6 +129,22 @@ dialog::backdrop{background:#010407d9;backdrop-filter:blur(7px)}
 .views button{padding:5px 15px;font-size:13px;min-height:34px;font-weight:700;border-radius:20px;color:var(--muted);border:1px solid var(--border)}
 .views button[aria-pressed=true]{color:var(--mint);border-color:#355a50;background:#17332b}
 .views button:hover{border-color:var(--mint)}
+.has-panels,.panel-gallery{container-type:inline-size}
+.has-panels .cover,.panel-gallery .shot img{background:#0b111e}
+.has-panels:hover img{transform:none}
+.has-panels .panel-views{position:relative;z-index:3;justify-content:flex-start;margin:-8px 0 6px}
+.panel-views{flex-wrap:wrap;gap:6px}
+.panel-views button{padding:5px 13px;min-height:36px;font-size:12.5px}
+.demo-note{margin-top:10px;text-align:center;line-height:1.5;font-size:13px}
+@container (max-width:465px){
+ .panel-views{gap:4px}
+ .panel-views button{font-size:12px;padding:5px 8px}
+}
+@container (max-width:385px){
+ .panel-views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .has-panels .panel-views{margin-top:-3px}
+ .panel-views button{min-height:37px;padding-inline:3px}
+}
 .phone .shot img{height:52dvh;max-height:560px;padding:12px}
 .phone.cover,.phone .shot img{background:radial-gradient(ellipse at center,#243f52,#0c1724)}
 .phone.cover{display:flex;justify-content:center;gap:5%;padding:2.5%;background:linear-gradient(112deg,#08213c,#1e4d8d 47%,#102a51)}

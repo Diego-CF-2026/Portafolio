@@ -36,20 +36,38 @@ filters.forEach(b => b.addEventListener('click', () => {
  syncLinks();
 }));
 const dialog = document.getElementById('project');
+function showView(gallery,index){
+ gallery.querySelectorAll('.shot').forEach((shot,i) => {shot.hidden=i!==index});
+ gallery.querySelectorAll('button[data-view]').forEach(b => b.setAttribute('aria-pressed',String(Number(b.dataset.view)===index)));
+}
 document.querySelectorAll('[data-project]').forEach(b => {
+ const template = document.getElementById('info-' + b.dataset.project);
+ const card=b.closest('.has-panels');
+ let selected=0;
+ if(card){
+  const controls=template.content.querySelector('.panel-views').cloneNode(true);
+  const images=template.content.querySelectorAll('.shot img');
+  const cover=card.querySelector('.cover');
+  card.querySelector('.meta').replaceWith(controls);
+  controls.addEventListener('click',e=>{
+   const button=e.target.closest('button[data-view]');
+   if(!button)return;
+   selected=Number(button.dataset.view);
+   showView(controls,selected);
+   cover.replaceChildren(images[selected].cloneNode(true));
+  });
+ }
  b.addEventListener('click', () => {
-  const template = document.getElementById('info-' + b.dataset.project);
-  dialog.querySelector('.dialog-body').replaceChildren(template.content.cloneNode(true));
+  const body=dialog.querySelector('.dialog-body');
+  body.replaceChildren(template.content.cloneNode(true));
+  if(card)showView(body.querySelector('.gallery'),selected);
   dialog.showModal();
-  dialog.querySelector('.dialog-body').scrollTop=0;
+  body.scrollTop=0;
  });
 });
 dialog.addEventListener('click', e => {
  const control=e.target.closest('button[data-view]');
- if (!control) return;
- const gallery=control.closest('.gallery');
- gallery.querySelectorAll('.shot').forEach((shot,i) => {shot.hidden=i!==Number(control.dataset.view)});
- gallery.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed',String(b===control)));
+ if(control)showView(control.closest('.gallery'),Number(control.dataset.view));
 });
 dialog.querySelector('.close').addEventListener('click', () => dialog.close());
 dialog.addEventListener('click', e => {
