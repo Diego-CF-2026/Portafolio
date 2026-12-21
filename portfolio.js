@@ -36,6 +36,68 @@ filters.forEach(b => b.addEventListener('click', () => {
  syncLinks();
 }));
 const dialog = document.getElementById('project');
+const viewer = document.getElementById('viewer');
+const stage = viewer.querySelector('.viewer-stage');
+const zoomButton = viewer.querySelector('.viewer-zoom');
+let navigate;
+
+function setZoom(enlarged, x = .5, y = .5) {
+ viewer.classList.toggle('enlarged',enlarged);
+ const label = enlarged ? 'Ajustar imagen' : 'Acercar imagen';
+ zoomButton.title = label;
+ zoomButton.setAttribute('aria-label',label);
+ stage.scrollLeft = stage.scrollWidth * x - stage.clientWidth / 2;
+ stage.scrollTop = stage.scrollHeight * y - stage.clientHeight / 2;
+}
+function renderSlide(image,label,index,total) {
+ const slide = image.cloneNode(true);
+ slide.draggable = false;
+ slide.style.setProperty('--ratio',image.width / image.height);
+ stage.replaceChildren(slide);
+ viewer.querySelector('.viewer-label').textContent = label;
+ viewer.querySelector('.viewer-count').textContent = (index+1) + ' / ' + total;
+ setZoom(false);
+}
+viewer.querySelector('.viewer-prev').addEventListener('click',()=>navigate(-1));
+viewer.querySelector('.viewer-next').addEventListener('click',()=>navigate(1));
+viewer.querySelector('.viewer-close').addEventListener('click',()=>viewer.close());
+viewer.addEventListener('click',e=>{
+ if (e.target===viewer || e.target===stage) viewer.close();
+});
+viewer.addEventListener('keydown',e=>{
+ if (e.altKey || e.ctrlKey || e.metaKey) return;
+ if (e.key==='ArrowLeft' || e.key==='ArrowRight') {
+  e.preventDefault();
+  navigate(e.key==='ArrowLeft' ? -1 : 1);
+ }
+});
+zoomButton.addEventListener('click',()=>setZoom(!viewer.classList.contains('enlarged')));
+
+let gesture;
+stage.addEventListener('pointerdown',e=>{
+ if (!e.isPrimary || e.button!==0) {gesture=null;return}
+ gesture = {x:e.clientX,y:e.clientY,left:stage.scrollLeft,top:stage.scrollTop};
+});
+stage.addEventListener('pointermove',e=>{
+ if (!gesture || e.pointerType!=='mouse' || !viewer.classList.contains('enlarged')) return;
+ if (!(e.buttons & 1)) {gesture=null;return}
+ stage.scrollLeft = gesture.left + gesture.x - e.clientX;
+ stage.scrollTop = gesture.top + gesture.y - e.clientY;
+});
+stage.addEventListener('pointercancel',()=>{gesture=null});
+stage.addEventListener('pointerup',e=>{
+ if (!gesture) return;
+ const dx = e.clientX-gesture.x, dy = e.clientY-gesture.y;
+ gesture = null;
+ const enlarged = viewer.classList.contains('enlarged');
+ if (!enlarged && Math.abs(dx)>45 && Math.abs(dx)>Math.abs(dy)*1.4) {
+  navigate(dx<0 ? 1 : -1);
+ } else if (e.target.tagName==='IMG' && Math.hypot(dx,dy)<8) {
+  const box = e.target.getBoundingClientRect();
+  setZoom(!enlarged,(e.clientX-box.left)/box.width,(e.clientY-box.top)/box.height);
+ }
+});
+
 function showView(gallery,index){
  gallery.querySelectorAll('.shot').forEach((shot,i) => {shot.hidden=i!==index});
  gallery.querySelectorAll('button[data-view]').forEach(b => b.setAttribute('aria-pressed',String(Number(b.dataset.view)===index)));
@@ -49,6 +111,16 @@ document.querySelectorAll('[data-project]').forEach(b => {
  let selected = 0;
  card.querySelector('.meta').replaceWith(controls);
 
+ const name = card.querySelector('h3').textContent;
+ const expand = document.createElement('button');
+ expand.type = 'button';
+ expand.className = 'expand-cover';
+ expand.setAttribute('aria-haspopup','dialog');
+ expand.setAttribute('aria-label','Ampliar capturas de ' + name);
+ expand.append(template.content.querySelector('.zoom').cloneNode(true));
+ expand.addEventListener('click',openViewer);
+ cover.append(expand);
+
  const previews = [];
  if (cover.classList.contains('phone')) {
   for (const offset of [-1,1]) {
@@ -56,7 +128,11 @@ document.querySelectorAll('[data-project]').forEach(b => {
    preview.type = 'button';
    preview.className = 'phone-preview';
    preview.tabIndex = -1;
-   preview.addEventListener('click',selectView);
+   preview.setAttribute('aria-haspopup','dialog');
+   preview.addEventListener('click',e=>{
+    selectView(e);
+    openViewer();
+   });
    cover.append(preview);
    previews.push({preview,offset});
   }
@@ -66,7 +142,7 @@ document.querySelectorAll('[data-project]').forEach(b => {
   for (const {preview,offset} of previews) {
    const i = (selected + offset + images.length) % images.length;
    preview.dataset.view = i;
-   preview.setAttribute('aria-label','Mostrar vista de ' + controls.children[i].textContent);
+   preview.setAttribute('aria-label','Ampliar captura de ' + controls.children[i].textContent);
    const image = images[i].cloneNode(true);
    image.alt = '';
    image.loading = 'lazy';
@@ -76,11 +152,29 @@ document.querySelectorAll('[data-project]').forEach(b => {
  function selectView(e) {
   const button = e.target.closest('button[data-view]');
   if (!button) return;
-  selected = Number(button.dataset.view);
+  setView(Number(button.dataset.view));
+ }
+ function setView(index) {
+  selected = (index + images.length) % images.length;
   showView(controls,selected);
   cover.firstElementChild.replaceWith(images[selected].cloneNode(true));
   updatePreviews();
   if (dialog.open) showView(dialog.querySelector('.gallery'),selected);
+  if (viewer.open) draw();
+ }
+ function draw() {
+  renderSlide(images[selected],controls.children[selected].textContent,selected,images.length);
+ }
+ function openViewer() {
+  navigate = delta => setView(selected+delta);
+  viewer.querySelector('#viewer-title').textContent = name;
+  viewer.showModal();
+  draw();
+  if (dialog.open) {
+   viewer.addEventListener('close',()=>{
+    dialog.querySelector('.shot:not([hidden])').focus({preventScroll:true});
+   },{once:true});
+  }
  }
  controls.addEventListener('click',selectView);
  b.addEventListener('click', () => {
@@ -88,7 +182,10 @@ document.querySelectorAll('[data-project]').forEach(b => {
   body.replaceChildren(template.content.cloneNode(true));
   const gallery = body.querySelector('.gallery');
   showView(gallery,selected);
-  gallery.addEventListener('click',selectView);
+  gallery.addEventListener('click',e=>{
+   if (e.target.closest('.shot')) openViewer();
+   else selectView(e);
+  });
   dialog.showModal();
   body.scrollTop=0;
  });
