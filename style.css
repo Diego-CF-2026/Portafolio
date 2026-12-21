@@ -130,6 +130,11 @@ dialog::backdrop{background:#010407d9;backdrop-filter:blur(7px)}
 .project-link:hover{border-color:var(--mint);background:#14332a}
 .access{font-size:13px;margin-top:9px}
 .gallery{margin-top:20px}
+.assessment .shot{background:#0c1417}
+.assessment .shot img{max-width:375px;margin:auto;max-height:none}
+.shot-caption{display:flex;align-items:center;justify-content:center;gap:7px;padding:9px;color:var(--mint);font-size:13px;font-weight:700}
+.shot-caption .ic{width:16px;height:16px}
+.assessment .shot:hover{border-color:var(--mint)}
 .shot:not([hidden]){display:block;position:relative;cursor:zoom-in;border-radius:12px;overflow:hidden;border:1px solid #344041}
 .shot img{max-height:46dvh;object-fit:contain;background:#080b0d}
 .zoom{position:absolute;right:10px;bottom:10px;width:32px;height:32px;border-radius:8px;display:grid;place-items:center;color:white;background:#06100ed9;border:1px solid #ffffff4d}
